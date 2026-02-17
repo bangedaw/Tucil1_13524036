@@ -49,10 +49,6 @@ void QueensSolver::printBoard(bool finalResult){
     if(!finalResult){
         cout << "FRAME_END" << endl;
     }
-
-    // if(!finalResult){
-    //     this_thread::sleep_for(milliseconds(10));
-    // }
 }
 
 bool QueensSolver::isValid(){
