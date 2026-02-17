@@ -1,0 +1,11 @@
+=== Queens Solution ===
+Status: solution found
+
+Board Configuration:
+AA#C
+#BCC
+DBB#
+A#AA
+Search statistics:
+Iterations: 142
+Search time: 0ms

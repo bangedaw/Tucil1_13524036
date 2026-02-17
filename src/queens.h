@@ -13,10 +13,11 @@ private:
     vector<string> colorMap;
     vector<int> queen;
     long long iterations;
+    long long searchDuration;
+    bool solutionFound;
 
     void clearScreen();
     void printBoard(bool finalResult = false);
-    // void getColorRGB(char region, unsigned char& r, unsigned char& g, unsigned char& b);
     bool isValid();
     bool nextCombination();
 
@@ -24,7 +25,7 @@ public:
     QueensSolver();
     bool loadFile(string filename);
     void solve();
-    // void saveSolutionImage(string filename);
+    void saveSolution(string filename);
 };
 
 #endif 

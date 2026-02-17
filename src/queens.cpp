@@ -1,6 +1,4 @@
 #include "queens.h"
-// #include <cstdio>
-// #include <ios>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -19,6 +17,8 @@ using namespace std::chrono;
 
 QueensSolver::QueensSolver(){
     iterations = 0;
+    searchDuration = 0;
+    solutionFound = false;
 }
 
 void QueensSolver::clearScreen() {
@@ -30,12 +30,6 @@ void QueensSolver::clearScreen() {
 }
 
 void QueensSolver::printBoard(bool finalResult){
-    // if(!finalResult){
-    //     clearScreen();
-    //     cout << "--- Brute Force Visualization ---" << endl;
-    //     cout << "Iteration: " << iterations << endl << endl;
-    // } 
-
     if(!finalResult){
         cout << "FRAME_START" << endl;
         cout << "Iteration: " << iterations << endl;
@@ -149,32 +143,68 @@ void QueensSolver::solve(){
 
     this_thread::sleep_for(seconds(1));
     auto start = high_resolution_clock::now();
-    bool found = false;
+    solutionFound = false;
 
     do{
         iterations++;
 
-        if(iterations % (N < 6 ? 10 : (N < 8 ? 1000 : (N < 11 ? 1000000 : 1000000000000000LL))) == 0){
+        if(iterations % (N < 6 ? 10 : (N < 8 ? 10000 : (N < 11 ? 10000000 : 1000000000000000LL))) == 0){
             printBoard(false);
         }
 
         if(isValid()){
-            found = true;
+            solutionFound = true;
             break;
         }
     }while(nextCombination());
 
     auto stop = high_resolution_clock::now();
     auto duration = duration_cast<milliseconds>(stop - start);
+    searchDuration = duration.count();
 
     cout << "Iteration: " << iterations << endl;
     cout << "\n=== Final Result ===" << endl;
-    if(found){
+    if(solutionFound){
         printBoard(true);
     }else{
         cout << "No solution found." << endl;
     }
 
-    cout << "\nSearch time: " << duration.count() << "ms" << endl;
+    cout << "\nSearch time: " << searchDuration << "ms" << endl;
     cout << "Number of pattern checked: " << iterations << " patterns" << endl;
+}
+
+void QueensSolver::saveSolution(string filename){
+    ofstream file(filename);
+    if(!file.is_open()){
+        cout << "Error: couldn't create file " << filename << endl;
+        return;
+    }
+
+    file << "=== Queens Solution ===" << endl;
+    file << "Board size: " << N << "x" << N << endl;
+
+    if(solutionFound){
+        file << "Status: solution found" << endl;
+        file << "\nBoard configuration:" << endl;
+        for(int i=0 ; i<N ; i++){
+            for(int j=0 ; j<N ; j++){
+                if(queen[i] == j){
+                    file << "#";
+                }else{
+                    file << colorMap[i][j] << "";
+                }
+            }
+            file << endl;
+        }
+    }else{
+        file << "Status: no solution found" << endl;
+    }
+
+    file << "\nSearch statistics: " << endl;
+    file << "Iterations: " << iterations << endl;
+    file << "Search time: " << searchDuration << "ms" << endl;
+
+    file.close();
+    cout << "Solution saved to " << filename << endl;
 }
